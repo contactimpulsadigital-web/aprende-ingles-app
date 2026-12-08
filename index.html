@@ -94,7 +94,7 @@ function phrase(p, c) {
 }
 function home() {
   const counts = {}; D.mapas.forEach(m => counts[m.area] = (counts[m.area] || 0) + 1); const ESS = 10;
-  view.innerHTML = '<div class="areas">' + Object.entries(D.areas).map(([k, a]) =>
+  view.innerHTML = '<div class="areas">' + Object.entries(D.areas).filter(([k]) => k !== 'trabajo' && !k.startsWith('k_')).map(([k, a]) =>
     '<button class="area" data-area="' + k + '" style="background:' + a.color + '">' + esc(a.nombre) + '<small>' + Math.min(counts[k] || 0, 10) + ' mapas esenciales</small></button>').join('') + '</div>';
 }
 function area(k) {

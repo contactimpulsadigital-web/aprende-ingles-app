@@ -1,0 +1,143 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2D7FF9"><title>Aprende Inglés en Mapas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: study companion on the phone
+   IDEA a pocket phrasebook that talks: map cards you tap to hear
+   PICTURE the open map: big phrase cards with play buttons
+   COLOUR white ground, deep ink, area colour leads each map, blue #2D7FF9 accent
+   TYPE Poppins 800 titles + Poppins 400 text
+   LAYOUT single column app, sticky search on top, cards below; same on laptop centred at 720px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--card:light-dark(#f5f7fb,#1a2132);--ink:light-dark(#141a26,#eef2f8);--soft:light-dark(#5a6172,#a8b0c2);--line:light-dark(#e3e7ef,#2a3346);--acc:#2D7FF9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-bottom:40px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:14px 10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+h1{font-size:26px;line-height:1.1;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:600 14px Poppins,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+input,textarea{width:100%;font:16px Poppins,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:16px}
+.area{border:none;border-radius:16px;padding:16px;color:#fff;text-align:left;font:700 16px Poppins,sans-serif;cursor:pointer;min-height:76px}
+.area small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.maplist{display:grid;gap:8px;margin-top:12px}
+.mapbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:600 15px Poppins,sans-serif;cursor:pointer;text-align:left}
+.mapbtn span{color:var(--soft);font-weight:400;font-size:13px;white-space:nowrap}
+.hub{border-radius:20px;color:#fff;padding:18px;margin-top:16px}
+.hub h2{margin:2px 0 0;font-size:24px;line-height:1.15}
+.hub small{opacity:.9}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:none;font:600 14px Poppins,sans-serif;cursor:pointer;background:var(--acc);color:#fff}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.ph{background:var(--card);border-radius:16px;padding:14px;margin-top:10px;border-left:6px solid var(--c,var(--acc))}
+.ph .en{font-weight:700;font-size:18px;line-height:1.25}
+.ph .pr{color:var(--c,var(--acc));font-style:italic;font-size:14px;margin-top:4px}
+.ph .es{color:var(--soft);font-size:14.5px;margin-top:2px}
+.ph .row{margin-top:10px}
+.ph .btn{min-height:40px;padding:0 12px;font-size:13px}
+.res{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--card)}
+.ok{color:#1f9d55;font-weight:700}.no{color:#d64545;font-weight:700}
+.rule{margin-top:12px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,var(--bg));font-size:15px}
+.note{color:var(--soft);font-size:13px;margin-top:16px}
+.empty{color:var(--soft);margin-top:20px}
+.back{background:none;border:none;color:var(--acc);font:600 15px Poppins,sans-serif;cursor:pointer;padding:12px 0 0;min-height:44px}
+</style>
+</head><body><div class="wrap">
+<header>
+<h1>Aprende Inglés en Mapas</h1>
+<div class="tabs" role="tablist">
+<button id="t-mapas" aria-pressed="true">Mapas</button>
+<button id="t-buscar" aria-pressed="false">Buscar frase</button>
+<button id="t-decir" aria-pressed="false">Escuchar y practicar</button>
+</div>
+</header>
+<main id="view"></main>
+<p class="note">Versión de prueba con 10 mapas de muestra. La voz es la del navegador de tu celular, puede variar según el equipo.</p>
+</div>
+<script>
+{
+const D = {"areas": {"viajes": {"nombre": "Viajes y aeropuerto", "emoji": "✈️", "color": "#2D7FF9"}, "restaurante": {"nombre": "Restaurante y café", "emoji": "🍽️", "color": "#F2994A"}, "hotel": {"nombre": "Hotel y alojamiento", "emoji": "🏨", "color": "#9B51E0"}, "calle": {"nombre": "Transporte y cómo llegar", "emoji": "🗺️", "color": "#27AE60"}, "charla": {"nombre": "Conversación diaria", "emoji": "💬", "color": "#EB5757"}, "trabajo": {"nombre": "Inglés para el trabajo", "emoji": "💼", "color": "#1F3A5F"}, "gramatica": {"nombre": "Gramática mínima", "emoji": "🧩", "color": "#00A3A3"}}, "mapas": [{"id": "001", "area": "viajes", "titulo": "Check-in en el aeropuerto", "emoji": "🛄", "frases": [["Hi, I'd like to check in, please.", "jái, áid láik tu chek ín, plíis", "Hola, quisiera hacer el check-in, por favor."], ["Here is my passport.", "jíer is mái pásport", "Aquí está mi pasaporte."], ["Can I have a window seat?", "kan ái jav a uíndou síit", "¿Me puede dar un asiento de ventanilla?"], ["I have one bag to check.", "ái jav uán bag tu chek", "Tengo una maleta para despachar."], ["Is the flight on time?", "is de fláit on táim", "¿El vuelo sale a horario?"], ["Which gate is it?", "uích guéit is it", "¿Qué puerta es?"]], "regla": "I'd like = quisiera. Es la forma educada de pedir: I'd like + to + verbo (I'd like to check in).", "palabras": [["boarding pass", "tarjeta de embarque"], ["gate", "puerta"], ["carry-on", "equipaje de mano"], ["delayed", "demorado"], ["aisle seat", "asiento de pasillo"], ["departure", "salida"]]}, {"id": "002", "area": "viajes", "titulo": "Migración y control de seguridad", "emoji": "🛂", "frases": [["I'm here on vacation.", "áim jíer on vakéishon", "Vine de vacaciones."], ["I'm staying for two weeks.", "áim stéing for tu uíks", "Me quedo dos semanas."], ["I'm staying at a hotel downtown.", "áim stéing at a joutél dáuntaun", "Me alojo en un hotel del centro."], ["Do I need to take off my shoes?", "du ái níid tu téik of mái shúus", "¿Tengo que quitarme los zapatos?"], ["Can I keep my laptop in the bag?", "kan ái kíip mái láptop in de bag", "¿Puedo dejar la laptop en el bolso?"], ["I have nothing to declare.", "ái jav názing tu dikléer", "No tengo nada que declarar."]], "regla": "I'm + verbo con -ing = lo que estás haciendo o vas a hacer: I'm staying (me quedo / me estoy quedando).", "palabras": [["customs", "aduana"], ["passport control", "migración"], ["purpose", "motivo"], ["return ticket", "pasaje de vuelta"], ["liquids", "líquidos"], ["tray", "bandeja"]]}, {"id": "003", "area": "viajes", "titulo": "Dentro del avión", "emoji": "💺", "frases": [["Excuse me, I think that's my seat.", "ekskiús mi, ái zink dats mái síit", "Disculpe, creo que ese es mi asiento."], ["Could you help me with my bag?", "kud iú jelp mi uíz mái bag", "¿Me podría ayudar con mi bolso?"], ["Can I have some water, please?", "kan ái jav sam uóter, plíis", "¿Me da un poco de agua, por favor?"], ["Chicken, please.", "chíken, plíis", "Pollo, por favor. (cuando te preguntan «chicken or pasta?»)"], ["Can I get a blanket?", "kan ái guet a blánket", "¿Me puede dar una manta?"], ["Where is the restroom?", "uér is de réstrum", "¿Dónde está el baño?"]], "regla": "Could you…? es más amable que Can you…? Úsalo para pedir ayuda a alguien que no conoces.", "palabras": [["seatbelt", "cinturón"], ["overhead bin", "compartimento de arriba"], ["takeoff", "despegue"], ["landing", "aterrizaje"], ["flight attendant", "auxiliar de vuelo"], ["headphones", "auriculares"]]}, {"id": "004", "area": "restaurante", "titulo": "Pedir en un restaurante", "emoji": "🍝", "frases": [["A table for two, please.", "a téibol for tu, plíis", "Una mesa para dos, por favor."], ["Can I see the menu?", "kan ái sí de méniu", "¿Puedo ver el menú?"], ["What do you recommend?", "uát du iú rekoménd", "¿Qué me recomienda?"], ["I'll have the steak, medium.", "áil jav de stéik, mídium", "Voy a pedir la carne, término medio."], ["Does this have nuts?", "das dis jav nats", "¿Esto tiene frutos secos?"], ["Could we get some more bread?", "kud uí guet sam mor bred", "¿Nos podría traer más pan?"]], "regla": "I'll have… = voy a pedir… Es la forma más natural de pedir comida en inglés.", "palabras": [["waiter", "mesero / mozo"], ["starter", "entrada"], ["main course", "plato principal"], ["dessert", "postre"], ["still water", "agua sin gas"], ["sparkling water", "agua con gas"]]}, {"id": "005", "area": "restaurante", "titulo": "Pedir la cuenta y pagar", "emoji": "💳", "frases": [["Can I have the check, please?", "kan ái jav de chek, plíis", "¿Me trae la cuenta, por favor?"], ["Can we split the bill?", "kan uí split de bil", "¿Podemos dividir la cuenta?"], ["Do you take cards?", "du iú téik kards", "¿Aceptan tarjeta?"], ["Is the tip included?", "is de tip inklúded", "¿La propina está incluida?"], ["Keep the change.", "kíip de chéinch", "Quédese con el cambio."], ["I think there's a mistake here.", "ái zink déers a mistéik jíer", "Creo que hay un error aquí."]], "regla": "Can I have…? sirve para pedir casi cualquier cosa: la cuenta, agua, el menú. En EE. UU. dicen check; en Inglaterra, bill.", "palabras": [["receipt", "recibo"], ["cash", "efectivo"], ["tip", "propina"], ["change", "cambio / vuelto"], ["card", "tarjeta"], ["total", "total"]]}, {"id": "006", "area": "hotel", "titulo": "Llegar al hotel", "emoji": "🛎️", "frases": [["I have a reservation under García.", "ái jav a reservéishon ánder garsía", "Tengo una reserva a nombre de García."], ["What time is check-out?", "uát táim is chékaut", "¿A qué hora es la salida?"], ["Is breakfast included?", "is brékfast inklúded", "¿El desayuno está incluido?"], ["What's the Wi-Fi password?", "uáts de uáifai pásuerd", "¿Cuál es la contraseña del wifi?"], ["Can I leave my luggage here?", "kan ái líiv mái lágich jíer", "¿Puedo dejar mi equipaje aquí?"], ["The air conditioning doesn't work.", "di éer kondíshoning dásent uérk", "El aire acondicionado no funciona."]], "regla": "Is … included? = ¿está incluido…? Cambias la palabra y te sirve para todo: Is parking included?", "palabras": [["front desk", "recepción"], ["key card", "tarjeta llave"], ["floor", "piso"], ["towel", "toalla"], ["room service", "servicio a la habitación"], ["elevator", "ascensor"]]}, {"id": "007", "area": "calle", "titulo": "Preguntar cómo llegar", "emoji": "🧭", "frases": [["Excuse me, how do I get to the station?", "ekskiús mi, jáu du ái guet tu de stéishon", "Disculpe, ¿cómo llego a la estación?"], ["Is it far from here?", "is it far from jíer", "¿Queda lejos de aquí?"], ["Can I walk there?", "kan ái uók déer", "¿Se puede ir caminando?"], ["Go straight and turn left.", "góu stréit and tern left", "Siga derecho y gire a la izquierda."], ["It's on the corner.", "its on de kórner", "Está en la esquina."], ["Could you show me on the map?", "kud iú shóu mi on de map", "¿Me lo podría mostrar en el mapa?"]], "regla": "How do I get to…? = ¿cómo llego a…? Agregas el lugar y listo: How do I get to the beach?", "palabras": [["right", "derecha"], ["left", "izquierda"], ["block", "cuadra"], ["next to", "al lado de"], ["across from", "enfrente de"], ["traffic light", "semáforo"]]}, {"id": "008", "area": "charla", "titulo": "Presentarte y conocer gente", "emoji": "👋", "frases": [["Hi, I'm Laura. Nice to meet you.", "jái, áim lóra. náis tu mít iú", "Hola, soy Laura. Mucho gusto."], ["I'm from Argentina.", "áim from aryentína", "Soy de Argentina."], ["What do you do?", "uát du iú du", "¿A qué te dedicas?"], ["I work in sales.", "ái uérk in séils", "Trabajo en ventas."], ["How long have you been here?", "jáu long jav iú bín jíer", "¿Hace cuánto que estás aquí?"], ["Sorry, could you say that again?", "sórri, kud iú séi dat aguén", "Perdón, ¿podrías repetirlo?"]], "regla": "What do you do? no significa «¿qué haces ahora?»: pregunta a qué te dedicas.", "palabras": [["job", "trabajo"], ["hometown", "ciudad natal"], ["hobby", "pasatiempo"], ["weekend", "fin de semana"], ["family", "familia"], ["slowly", "despacio"]]}, {"id": "009", "area": "trabajo", "titulo": "En una reunión de trabajo", "emoji": "🤝", "frases": [["Can everyone hear me?", "kan évriuan jíer mi", "¿Me escuchan todos?"], ["Let's get started.", "lets guet stárted", "Empecemos."], ["I agree with you.", "ái agrí uíz iú", "Estoy de acuerdo contigo."], ["Could you clarify that?", "kud iú klárifai dat", "¿Podrías aclarar eso?"], ["I'll send you an email.", "áil send iú an ímeil", "Te envío un email."], ["Let's follow up next week.", "lets fólou ap nekst uík", "Retomemos el tema la semana que viene."]], "regla": "Let's + verbo = hagamos… Sirve para proponer: Let's start, let's take a break.", "palabras": [["meeting", "reunión"], ["deadline", "fecha límite"], ["agenda", "temario"], ["team", "equipo"], ["schedule", "cronograma"], ["feedback", "devolución"]]}, {"id": "010", "area": "gramatica", "titulo": "Pedir cosas con cortesía", "emoji": "🙏", "frases": [["I'd like a coffee, please.", "áid láik a kófi, plíis", "Quisiera un café, por favor."], ["Can I have the menu?", "kan ái jav de méniu", "¿Me da el menú?"], ["Could you help me?", "kud iú jelp mi", "¿Me podría ayudar?"], ["Would you like some tea?", "uúd iú láik sam tíi", "¿Quieres un té?"], ["May I come in?", "méi ái kam in", "¿Puedo pasar?"], ["Do you mind if I sit here?", "du iú máind if ái sit jíer", "¿Te molesta si me siento aquí?"]], "regla": "Evita «I want» para pedir: suena brusco. Usa I'd like, Can I…? o Could you…?", "palabras": [["please", "por favor"], ["thank you", "gracias"], ["excuse me", "disculpe"], ["sorry", "perdón"], ["of course", "por supuesto"], ["no problem", "no hay problema"]]}]};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const view = document.getElementById('view');
+let voice = null;
+const pickVoice = () => { const v = speechSynthesis.getVoices(); voice = v.find(x => /en-US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; };
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate) {
+  if (!('speechSynthesis' in window)) { alertBox('Tu navegador no puede leer en voz alta.'); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate; if (voice) u.voice = voice; speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function practice(target, out) {
+  if (!SR) { out.hidden = false; out.innerHTML = 'Tu navegador no permite usar el micrófono para practicar. Probá en Chrome.'; return; }
+  const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+  out.hidden = false; out.textContent = 'Te escucho… decí la frase en voz alta.';
+  r.onresult = e => {
+    const heard = e.results[0][0].transcript; const a = norm(heard).split(' '), b = norm(target).split(' ');
+    const hit = b.filter(w => a.includes(w)).length, pct = Math.round(hit / b.length * 100);
+    out.innerHTML = 'Entendí: <b>' + esc(heard) + '</b><br>' + (pct >= 80 ? '<span class="ok">¡Muy bien! ' + pct + '% de las palabras.</span>' : '<span class="no">' + pct + '% de las palabras. Escuchala lento y probá de nuevo.</span>');
+  };
+  r.onerror = () => { out.textContent = 'No pude escucharte. Revisá el permiso del micrófono.'; };
+  try { r.start(); } catch (e) { out.textContent = 'No se pudo iniciar el micrófono.'; }
+}
+function alertBox(t){ const p=document.createElement('p'); p.className='res'; p.textContent=t; view.prepend(p); }
+const all = D.mapas.flatMap(m => m.frases.map(f => ({ m, en: f[0], pr: f[1], es: f[2] })));
+function phrase(p, c) {
+  return '<div class="ph" style="--c:' + c + '"><div class="en">' + esc(p.en) + '</div><div class="pr">' + esc(p.pr) + '</div><div class="es">' + esc(p.es) + '</div>'
+   + '<div class="row"><button class="btn" data-say="' + esc(p.en) + '" data-rate="0.95">▶ Escuchar</button><button class="btn alt" data-say="' + esc(p.en) + '" data-rate="0.6">Lento</button><button class="btn alt" data-prac="' + esc(p.en) + '">🎤 Practicar</button></div><div class="res" hidden></div></div>';
+}
+function home() {
+  const counts = {}; D.mapas.forEach(m => counts[m.area] = (counts[m.area] || 0) + 1);
+  view.innerHTML = '<div class="areas">' + Object.entries(D.areas).map(([k, a]) =>
+    '<button class="area" data-area="' + k + '" style="background:' + a.color + '">' + esc(a.nombre) + '<small>' + (counts[k] || 0) + ' mapas</small></button>').join('') + '</div>';
+}
+function area(k) {
+  const a = D.areas[k];
+  view.innerHTML = '<button class="back" data-home>← Todas las áreas</button><div class="hub" style="background:' + a.color + '"><small>Área</small><h2>' + esc(a.nombre) + '</h2></div><div class="maplist">'
+   + D.mapas.filter(m => m.area === k).map(m => '<button class="mapbtn" data-map="' + m.id + '">' + esc(m.titulo) + '<span>Mapa ' + m.id + '</span></button>').join('') + '</div>';
+}
+function map(id) {
+  const m = D.mapas.find(x => x.id === id); if (!m) { home(); return; }
+  const a = D.areas[m.area];
+  view.innerHTML = '<button class="back" data-area="' + m.area + '">← ' + esc(a.nombre) + '</button><div class="hub" style="background:' + a.color + '"><small>Mapa ' + m.id + '</small><h2>' + esc(m.titulo) + '</h2>'
+   + '<div class="row"><button class="btn alt" data-all="' + m.id + '">▶ Escuchar todo el mapa</button></div></div>'
+   + m.frases.map(f => phrase({ en: f[0], pr: f[1], es: f[2] }, a.color)).join('')
+   + '<div class="rule" style="--c:' + a.color + '"><b>La regla en 1 línea:</b> ' + esc(m.regla) + '</div>';
+}
+function search(q) {
+  view.innerHTML = '<div style="margin-top:14px"><input id="q" placeholder="Escribí en español o inglés: la cuenta, check-in…" value="' + esc(q || '') + '"></div><div id="sr"></div>';
+  const inp = document.getElementById('q'), sr = document.getElementById('sr');
+  const run = () => { const t = norm(inp.value); if (!t) { sr.innerHTML = '<p class="empty">Ejemplos: «cuenta», «asiento», «wifi», «reunión».</p>'; return; }
+    const hits = all.filter(p => norm(p.en + ' ' + p.es + ' ' + p.m.titulo).includes(t)).slice(0, 20);
+    sr.innerHTML = hits.length ? hits.map(p => phrase(p, D.areas[p.m.area].color)).join('') : '<p class="empty">No encontré esa frase en los mapas de muestra.</p>'; };
+  inp.addEventListener('input', run); run(); inp.focus();
+}
+function free() {
+  view.innerHTML = '<div style="margin-top:14px"><label for="free" style="font-weight:600">Escribí cualquier frase en inglés</label><textarea id="free">Could you help me with my bag, please?</textarea>'
+   + '<div class="row"><button class="btn" id="f1">▶ Escuchar</button><button class="btn alt" id="f2">Lento</button><button class="btn alt" id="f3">🎤 Practicar</button></div><div class="res" id="fo" hidden></div></div>';
+  const v = () => document.getElementById('free').value.trim();
+  document.getElementById('f1').onclick = () => v() && say(v(), 0.95);
+  document.getElementById('f2').onclick = () => v() && say(v(), 0.6);
+  document.getElementById('f3').onclick = () => v() && practice(v(), document.getElementById('fo'));
+}
+const tabs = { 't-mapas': home, 't-buscar': () => search(''), 't-decir': free };
+function setTab(id) { Object.keys(tabs).forEach(k => document.getElementById(k).setAttribute('aria-pressed', k === id)); tabs[id](); }
+Object.keys(tabs).forEach(k => document.getElementById(k).onclick = () => setTab(k));
+view.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.say) say(b.dataset.say, +b.dataset.rate);
+  else if (b.dataset.prac) practice(b.dataset.prac, b.parentElement.nextElementSibling);
+  else if (b.dataset.area) area(b.dataset.area);
+  else if (b.dataset.map) map(b.dataset.map);
+  else if ('home' in b.dataset) home();
+  else if (b.dataset.all) { const m = D.mapas.find(x => x.id === b.dataset.all); say(m.frases.map(f => f[0]).join('. '), 0.9); }
+});
+const h = location.hash.match(/^#m-?(\d{3})$/); if (h) map(h[1]); else home();
+}
+</script></body></html>

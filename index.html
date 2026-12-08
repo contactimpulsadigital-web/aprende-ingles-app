@@ -52,7 +52,7 @@ textarea{min-height:90px;resize:vertical}
 <h1>Aprende Inglés en Mapas</h1>
 <div class="tabs" role="tablist">
 <button id="t-mapas" aria-pressed="true">Mapas</button>
-<button id="t-buscar" aria-pressed="false">Buscar frase</button>
+<button id="t-buscar" aria-pressed="false">Traducir frase</button>
 <button id="t-decir" aria-pressed="false">Escuchar y practicar</button>
 </div>
 </header>
@@ -111,12 +111,26 @@ function map(id) {
    + '<div class="rule" style="--c:' + a.color + '"><b>La regla en 1 línea:</b> ' + esc(m.regla) + '</div>';
 }
 function search(q) {
-  view.innerHTML = '<div style="margin-top:14px"><input id="q" placeholder="Escribí en español o inglés: la cuenta, check-in…" value="' + esc(q || '') + '"></div><div id="sr"></div>';
-  const inp = document.getElementById('q'), sr = document.getElementById('sr');
-  const run = () => { const t = norm(inp.value); if (!t) { sr.innerHTML = '<p class="empty">Ejemplos: «cuenta», «asiento», «wifi», «reunión».</p>'; return; }
-    const hits = all.filter(p => norm(p.en + ' ' + p.es + ' ' + p.m.titulo).includes(t)).slice(0, 20);
-    sr.innerHTML = hits.length ? hits.map(p => phrase(p, D.areas[p.m.area].color)).join('') : '<p class="empty">No encontré esa frase en los mapas de muestra.</p>'; };
-  inp.addEventListener('input', run); run(); inp.focus();
+  view.innerHTML = '<form id="sf" style="margin-top:14px"><label for="q" style="font-weight:600">Escribe en español lo que quieres decir</label><input id="q" autocomplete="off" placeholder="Ej.: llego tarde al trabajo" value="' + esc(q || '') + '">'
+   + '<div class="row"><button class="btn" type="submit">Traducir al inglés</button></div></form><div id="tr"></div><div id="sr"></div>';
+  const inp = document.getElementById('q'), sr = document.getElementById('sr'), tr = document.getElementById('tr');
+  const local = () => { const t = norm(inp.value); if (!t) { sr.innerHTML = '<p class="empty">Escribe cualquier frase y toca «Traducir al inglés». Abajo te mostramos también las frases de los mapas que coinciden.</p>'; return; }
+    const hits = all.filter(p => norm(p.en + ' ' + p.es + ' ' + p.m.titulo).includes(t)).slice(0, 10);
+    sr.innerHTML = hits.length ? '<h3 style="font-size:15px;margin-top:18px">En tus mapas</h3>' + hits.map(p => phrase(p, D.areas[p.m.area].color)).join('') : ''; };
+  async function translate() {
+    const t = inp.value.trim(); if (!t) return;
+    if (t.length > 400) { tr.innerHTML = '<p class="res">Escribe una frase más corta (hasta 400 letras).</p>'; return; }
+    tr.innerHTML = '<p class="res">Traduciendo…</p>';
+    try {
+      const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(t) + '&langpair=es|en');
+      const j = await r.json(); const en = j && j.responseData && j.responseData.translatedText;
+      if (!en || j.responseStatus != 200) throw new Error('sin traduccion');
+      tr.innerHTML = '<h3 style="font-size:15px;margin-top:18px">Tu frase en inglés</h3>' + phrase({ en: String(en), pr: 'Toca «Escuchar» para oír cómo se dice', es: t }, 'var(--acc)')
+        + '<p class="note" style="margin-top:6px">Traducción automática: revísala con los mapas si es para algo importante.</p>';
+    } catch (e) { tr.innerHTML = '<p class="res">No pudimos traducir ahora (revisa tu conexión o prueba en unos minutos). Mientras tanto, mira las frases de tus mapas abajo.</p>'; }
+  }
+  document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); local(); translate(); });
+  inp.addEventListener('input', local); local(); inp.focus();
 }
 function free() {
   view.innerHTML = '<div style="margin-top:14px"><label for="free" style="font-weight:600">Escribí cualquier frase en inglés</label><textarea id="free">Could you help me with my bag, please?</textarea>'

@@ -57,7 +57,7 @@ textarea{min-height:90px;resize:vertical}
 </div>
 </header>
 <main id="view"></main>
-<p class="note">Versión 3 · Aquí ves los 10 mapas esenciales de cada área. Escanea el QR de cualquier mapa de tu PDF para abrirlo aquí. La voz es la del navegador de tu celular y puede variar según el equipo.</p>
+<p class="note">Versión 4 · Toca Mapas, elige el área y abre cualquier mapa de tu PDF (el título y el número coinciden). La voz es la del navegador de tu celular y puede variar según el equipo.</p>
 </div>
 <script>
 {
@@ -92,15 +92,17 @@ function phrase(p, c) {
   return '<div class="ph" style="--c:' + c + '"><div class="en">' + esc(p.en) + '</div><div class="pr">' + esc(p.pr) + '</div><div class="es">' + esc(p.es) + '</div>'
    + '<div class="row"><button class="btn" data-say="' + esc(p.en) + '" data-rate="0.95">▶ Escuchar</button><button class="btn alt" data-say="' + esc(p.en) + '" data-rate="0.6">Lento</button><button class="btn alt" data-prac="' + esc(p.en) + '">🎤 Practicar</button></div><div class="res" hidden></div></div>';
 }
+function KIDS(){ try { return localStorage.getItem('chicos') === '1'; } catch (e) { return window._kids === 1; } }
+function unlockKids(){ window._kids = 1; try { localStorage.setItem('chicos', '1'); } catch (e) {} }
 function home() {
-  const counts = {}; D.mapas.forEach(m => counts[m.area] = (counts[m.area] || 0) + 1); const ESS = 10;
-  view.innerHTML = '<div class="areas">' + Object.entries(D.areas).filter(([k]) => k !== 'trabajo' && !k.startsWith('k_')).map(([k, a]) =>
-    '<button class="area" data-area="' + k + '" style="background:' + a.color + '">' + esc(a.nombre) + '<small>' + Math.min(counts[k] || 0, 10) + ' mapas esenciales</small></button>').join('') + '</div>';
+  const counts = {}; D.mapas.forEach(m => counts[m.area] = (counts[m.area] || 0) + 1);
+  view.innerHTML = '<div class="areas">' + Object.entries(D.areas).filter(([k]) => !k.startsWith('k_') || KIDS()).map(([k, a]) =>
+    '<button class="area" data-area="' + k + '" style="background:' + a.color + '">' + esc(a.nombre) + '<small>' + (counts[k] || 0) + ' mapas</small></button>').join('') + '</div>';
 }
 function area(k) {
   const a = D.areas[k];
   view.innerHTML = '<button class="back" data-home>← Todas las áreas</button><div class="hub" style="background:' + a.color + '"><small>Área</small><h2>' + esc(a.nombre) + '</h2></div><div class="maplist">'
-   + D.mapas.filter(m => m.area === k).slice(0, 10).map(m => '<button class="mapbtn" data-map="' + m.id + '">' + esc(m.titulo) + '<span>Mapa ' + (m.n || m.id) + '</span></button>').join('') + '</div>';
+   + D.mapas.filter(m => m.area === k).map(m => '<button class="mapbtn" data-map="' + m.id + '">' + esc(m.titulo) + '<span>Mapa ' + (m.n || m.id) + '</span></button>').join('') + '</div>';
 }
 function map(id) {
   const m = D.mapas.find(x => x.id === id); if (!m) { home(); return; }
@@ -152,6 +154,7 @@ view.addEventListener('click', e => {
   else if ('home' in b.dataset) home();
   else if (b.dataset.all) { const m = D.mapas.find(x => x.id === b.dataset.all); say(m.frases.map(f => f[0]).join('. '), 0.9); }
 });
-const h = location.hash.match(/^#m-?(\d{3,4})$/); if (h) map(h[1]); else home();
+if (location.hash === '#chicos') unlockKids();
+const h = location.hash.match(/^#m-?(\d{3,4})$/); if (h) { const mm = D.mapas.find(x => x.id === h[1]); if (mm && mm.area.startsWith('k_')) unlockKids(); map(h[1]); } else home();
 }
 </script></body></html>
